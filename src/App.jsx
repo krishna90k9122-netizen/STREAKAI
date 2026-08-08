@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LazyMotion, domAnimation, motion, useReducedMotion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
 import { MacbookScroll } from './components/ui/macbook-scroll';
-import sneakScreen from '../images/hero_bg.png';
+import heroScreenshot from '../images/hero_bg.png';
+import heroVideo from './video.mp4';
 
 function Reveal({ children, className = '', delay = 0, ...props }) {
   const shouldReduceMotion = useReducedMotion();
@@ -72,6 +73,96 @@ function AmbientBackground({ variant }) {
     { left: '64%', top: '48%', duration: 9.7, delay: 1.3 },
   ];
 
+  const heroParticles = useMemo(() => {
+    return Array.from({ length: 32 }).map((_, i) => ({
+      left: `${5 + Math.random() * 90}%`,
+      top: `${20 + Math.random() * 75}%`,
+      size: `${1.2 + Math.random() * 2.8}px`,
+      duration: 10 + Math.random() * 12,
+      delay: Math.random() * 10,
+      drift: (Math.random() - 0.5) * 35,
+    }));
+  }, []);
+
+  const bokehLights = [
+    { left: '8%', top: '22%', size: '240px', color: 'rgba(0, 255, 127, 0.16)', x: [-25, 20, -25], y: [-15, 25, -15], duration: 20 }, // Left vivid green glow
+    { left: '3%', top: '55%', size: '180px', color: 'rgba(46, 211, 155, 0.14)', x: [15, -25, 15], y: [10, -20, 10], duration: 24 },  // Lower left green glow
+    { left: '42%', top: '15%', size: '210px', color: 'rgba(255, 170, 50, 0.12)', x: [-35, 25, -35], y: [15, -20, 15], duration: 26 },  // Amber city light (mid-right)
+    { left: '72%', top: '30%', size: '270px', color: 'rgba(88, 95, 255, 0.08)', x: [20, -30, 20], y: [-25, 15, -25], duration: 22 },  // Violet bokeh (right)
+    { left: '58%', top: '65%', size: '160px', color: 'rgba(0, 190, 255, 0.09)', x: [-15, 25, -15], y: [-10, 20, -10], duration: 18 },  // Blue bokeh (bottom-right)
+    { left: '28%', top: '45%', size: '250px', color: 'rgba(255, 110, 70, 0.07)', x: [25, -15, 25], y: [20, -25, 20], duration: 30 },  // Warm red-orange (center-left)
+  ];
+
+  if (variant === 'hero') {
+    return (
+      <div className="ambient-layer ambient-hero-cinematic" aria-hidden="true">
+        {/* Subtle grid pattern to resemble SaaS interface grid */}
+        <div className="cinematic-grid-overlay" />
+
+        {/* Soft radial vignette for depth */}
+        <div className="cinematic-vignette" />
+
+        {/* Cinematic gradient overlay */}
+        <motion.div
+          className="cinematic-gradient-overlay"
+          animate={shouldReduceMotion ? {} : { opacity: [0.35, 0.45, 0.35] }}
+          transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
+        />
+
+        {/* City light bokeh orbs */}
+        {bokehLights.map((bokeh, index) => (
+          <motion.div
+            key={`bokeh-${index}`}
+            className="bokeh-light"
+            style={{
+              left: bokeh.left,
+              top: bokeh.top,
+              width: bokeh.size,
+              height: bokeh.size,
+              background: `radial-gradient(circle, ${bokeh.color} 0%, transparent 70%)`,
+            }}
+            animate={shouldReduceMotion ? {} : {
+              x: bokeh.x,
+              y: bokeh.y,
+              scale: [1, 1.06, 0.94, 1]
+            }}
+            transition={{
+              duration: bokeh.duration,
+              repeat: Infinity,
+              ease: 'easeInOut'
+            }}
+          />
+        ))}
+
+        {/* Floating light particles rising up */}
+        {heroParticles.map((particle, index) => (
+          <motion.span
+            key={`hero-part-${index}`}
+            className="ambient-particle cinematic-particle"
+            style={{
+              left: particle.left,
+              top: particle.top,
+              width: particle.size,
+              height: particle.size,
+            }}
+            animate={shouldReduceMotion ? { opacity: 0.15 } : {
+              y: [0, -140],
+              x: [0, particle.drift, -particle.drift, 0],
+              opacity: [0, 0.4, 0.4, 0]
+            }}
+            transition={{
+              duration: particle.duration,
+              delay: particle.delay,
+              repeat: Infinity,
+              ease: 'easeOut'
+            }}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  // Fallback for other variants
   return (
     <div className={`ambient-layer ambient-${variant}`} aria-hidden="true">
       <motion.div
@@ -233,32 +324,98 @@ function App() {
           </div>
         </header>
 
-        <MacbookScroll
-          isHero={true}
-          background={<AmbientBackground variant="hero" />}
-          title={
-            <div className="hero-content">
-              <span className="eyebrow">SNEAKAI · INVISIBLE AI INTERVIEW COPILOT FOR THE DESKTOP</span>
-              <ReactiveHeading text="Your invisible AI interview copilot." className="hero-title text-gradient" as="h1" />
-              <p className="hero-description">The invisible AI copilot for interviews, meetings, and your screen — it understands your screen, follows the conversation, and helps you respond with confidence.</p>
-              <div className="cta-group">
-                <motion.a href="#get-started" className="btn-primary" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
-                  Get started
-                </motion.a>
-                <motion.a href="#download" className="btn-secondary" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
-                  Download for Mac
-                </motion.a>
-              </div>
+        {/* ── HERO SECTION ── Full-viewport with background image */}
+        <section
+          className="relative w-full min-h-screen flex flex-col justify-center overflow-hidden"
+          style={{
+            backgroundImage: `linear-gradient(to right, rgba(0,0,0,0.93) 45%, rgba(0,0,0,0.55) 75%, rgba(0,0,0,0.3) 100%), url(${heroScreenshot})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center center',
+          }}
+        >
+          {/* Content — left aligned, pushed below fixed navbar */}
+          <div className="relative z-10 max-w-7xl mx-auto w-full" style={{ paddingTop: '7rem', paddingBottom: '6rem', paddingLeft: '8rem', paddingRight: '4rem' }}>
+
+            {/* Slogan */}
+            <span className="inline-block text-[11px] tracking-[0.25em] text-neutral-400 font-medium uppercase mb-5 leading-none">
+              SNEAKAI · INVISIBLE AI INTERVIEW COPILOT FOR THE DESKTOP
+            </span>
+
+            {/* Heading — controlled size so it fits cleanly on 2 lines */}
+            <h1 className="font-extrabold tracking-[-0.02em] leading-[1] text-white mb-5" style={{ fontSize: 'clamp(2.6rem, 5.5vw, 6rem)', maxWidth: '28ch' }}>
+              Your invisible AI{' '}
+              <br />
+              <span className="text-neutral-500">
+                interview copilot.
+              </span>
+            </h1>
+
+            {/* Description */}
+            <p className="text-[15px] text-neutral-400 max-w-[400px] leading-relaxed mb-8">
+              The invisible AI copilot for interviews, meetings, and your screen — it understands your screen, follows the conversation, and helps you respond with confidence.
+            </p>
+
+            {/* CTAs */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <a
+                href="#download"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  padding: '12px 28px',
+                  borderRadius: '9999px',
+                  backgroundColor: '#ffffff',
+                  color: '#000000',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  textDecoration: 'none',
+                  transition: 'all 0.2s ease',
+                  whiteSpace: 'nowrap',
+                }}
+                onMouseEnter={e => e.currentTarget.style.backgroundColor = '#e5e5e5'}
+                onMouseLeave={e => e.currentTarget.style.backgroundColor = '#ffffff'}
+              >
+                Get started
+              </a>
+              <a
+                href="#chapter-01"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  padding: '12px 28px',
+                  borderRadius: '9999px',
+                  backgroundColor: '#1a1a1a',
+                  border: '1px solid #404040',
+                  color: '#ffffff',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  textDecoration: 'none',
+                  transition: 'all 0.2s ease',
+                  whiteSpace: 'nowrap',
+                }}
+                onMouseEnter={e => e.currentTarget.style.backgroundColor = '#2a2a2a'}
+                onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1a1a1a'}
+              >
+                Download for Mac
+              </a>
             </div>
-          }
-          badge={
-            <a href="https://peerlist.io/manuarora">
-              <Badge className="h-10 w-10 -rotate-12 transform" />
-            </a>
-          }
-          src={sneakScreen}
-          showGradient={false}
-        />
+          </div>
+
+          {/* SCROLL indicator — bottom center */}
+          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] tracking-[0.3em] text-neutral-500 font-semibold uppercase animate-bounce z-10">
+            <span>SCROLL</span>
+            <div className="w-px h-5 bg-gradient-to-b from-neutral-500 to-transparent" />
+          </div>
+        </section>
+
+
+        {/* ── MACBOOK SCROLL SECTION ── */}
+        <section className="relative w-full overflow-hidden bg-[#030303] py-0 flex flex-col items-center">
+          <MacbookScroll
+            src={heroScreenshot}
+            showGradient={false}
+          />
+        </section>
 
         <section className="chapter-pressure" id="chapter-01">
           <AmbientBackground variant="pressure" />
@@ -528,48 +685,5 @@ function App() {
     </LazyMotion>
   );
 }
-
-// Peerlist logo badge component
-const Badge = ({ className }) => {
-  return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 56 56"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-    >
-      <path
-        d="M56 28C56 43.464 43.464 56 28 56C12.536 56 0 43.464 0 28C0 12.536 12.536 0 28 0C43.464 0 56 12.536 56 28Z"
-        fill="#00AA45"
-      ></path>
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M28 54C42.3594 54 54 42.3594 54 28C54 13.6406 42.3594 2 28 2C13.6406 2 2 13.6406 2 28C2 42.3594 13.6406 54 28 54ZM28 56C43.464 56 56 43.464 56 28C56 12.536 43.464 0 28 0C12.536 0 0 12.536 0 28C0 43.464 12.536 56 28 56Z"
-        fill="#219653"
-      ></path>
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M27.0769 12H15V46H24.3846V38.8889H27.0769C34.7305 38.8889 41 32.9048 41 25.4444C41 17.984 34.7305 12 27.0769 12ZM24.3846 29.7778V21.1111H27.0769C29.6194 21.1111 31.6154 23.0864 31.6154 25.4444C31.6154 27.8024 29.6194 29.7778 27.0769 29.7778H24.3846Z"
-        fill="#24292E"
-      ></path>
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M18 11H29.0769C36.2141 11 42 16.5716 42 23.4444C42 30.3173 36.2141 35.8889 29.0769 35.8889H25.3846V43H18V11ZM25.3846 28.7778H29.0769C32.1357 28.7778 34.6154 26.39 34.6154 23.4444C34.6154 20.4989 32.1357 18.1111 29.0769 18.1111H25.3846V28.7778Z"
-        fill="white"
-      ></path>
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M17 10H29.0769C36.7305 10 43 15.984 43 23.4444C43 30.9048 36.7305 36.8889 29.0769 36.8889H26.3846V44H17V10ZM19 12V42H24.3846V34.8889H29.0769C35.6978 34.8889 41 29.7298 41 23.4444C41 17.1591 35.6978 12 29.0769 12H19ZM24.3846 17.1111H29.0769C32.6521 17.1111 35.6154 19.9114 35.6154 23.4444C35.6154 26.9775 32.6521 29.7778 29.0769 29.7778H24.3846V17.1111ZM26.3846 19.1111V27.7778H29.0769C31.6194 27.7778 33.6154 25.8024 33.6154 23.4444C33.6154 21.0864 31.6194 19.1111 29.0769 19.1111H26.3846Z"
-        fill="#24292E"
-      ></path>
-    </svg>
-  );
-};
 
 export default App;
