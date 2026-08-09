@@ -222,12 +222,12 @@ a { color: inherit; }
 
 .ambient-particle {
   position: absolute;
-  width: 5px;
-  height: 5px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.24);
+  background: rgba(255, 255, 255, 0.75);
   filter: blur(0.5px);
-  opacity: 0.12;
+  opacity: 0.85;
   will-change: transform, opacity;
 }
 
@@ -368,7 +368,7 @@ a { color: inherit; }
   height: min(620px, 70vw);
   transform: translateX(-50%);
   border-radius: 50%;
-  background: rgba(46, 211, 155, 0.1);
+  background: rgba(0, 255, 127, 0.12);
   filter: blur(100px);
 }
 
@@ -756,4 +756,34 @@ a { color: inherit; }
   z-index: 2;
 }
 
+/* MacBook Inner Screen Text Overlay Styles */
+.macbook-internal-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
 
+.macbook-internal-text .macbook-eyebrow {
+  font-size: clamp(0.5rem, 1vw, 0.75rem) !important;
+  letter-spacing: 0.25em !important;
+  color: rgba(126, 255, 200, 0.95) !important;
+}
+
+.macbook-internal-text .macbook-heading {
+  font-size: clamp(1.1rem, 2.5vw, 1.85rem) !important;
+  line-height: 1.15 !important;
+  margin: 0.5rem auto 0.6rem !important;
+  font-weight: 700 !important;
+  white-space: normal !important;
+  text-align: center !important;
+}
+
+.macbook-internal-text .macbook-copy {
+  font-size: clamp(0.6rem, 1.1vw, 0.88rem) !important;
+  line-height: 1.4 !important;
+  max-width: 90% !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+  margin: 0 auto !important;
+}

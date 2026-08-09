@@ -154,11 +154,24 @@ export const MacbookScroll = ({
       ref={containerRef}
       className="relative w-full min-h-[140vh] flex flex-col items-center justify-start pt-8"
     >
+      {/* Background glow and backdrop effects */}
+      <div className="macbook-scroll-backdrop" aria-hidden="true">
+        <div className="macbook-scroll-glow" />
+        <div className="macbook-scroll-particles">
+          <div className="macbook-scroll-particle particle-1" />
+          <div className="macbook-scroll-particle particle-2" />
+          <div className="macbook-scroll-particle particle-3" />
+          <div className="macbook-scroll-particle particle-4" />
+          <div className="macbook-scroll-particle particle-5" />
+          <div className="macbook-scroll-particle particle-6" />
+          <div className="macbook-scroll-particle particle-7" />
+        </div>
+      </div>
       {/* Title section — only rendered when a title prop is provided */}
       {title && (
-        <motion.div 
+        <motion.div
           style={{ opacity: textOpacity, y: textY }}
-          className="absolute top-24 left-0 right-0 w-full text-center z-30 pointer-events-none"
+          className="absolute top-12 left-0 right-0 w-full text-center z-30 pointer-events-none"
         >
           <div className="pointer-events-auto max-w-4xl mx-auto px-4">
             {title}
@@ -166,8 +179,9 @@ export const MacbookScroll = ({
         </motion.div>
       )}
 
+
       {/* Sticky container that keeps the device pinned in view during scroll */}
-      <div className="sticky top-[75vh] -translate-y-1/2 w-full max-w-7xl mx-auto flex flex-col items-center justify-start px-4 md:px-8 z-20">
+      <div className="sticky top-[70vh] -translate-y-1/2 w-full max-w-7xl mx-auto flex flex-col items-center justify-start px-4 md:px-8 z-20">
 
         {/* Shared Container for Mockup */}
         <div className="relative w-full flex justify-center items-center">
@@ -185,7 +199,7 @@ export const MacbookScroll = ({
                 transformOrigin: "center bottom",
               }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="relative w-full max-w-[680px] aspect-[16/10] flex flex-col items-center justify-end z-10"
+              className="relative w-full max-w-[760px] md:max-w-[960px] lg:max-w-[1120px] aspect-[16/10] flex flex-col items-center justify-end z-10"
             >
 
               {/* Screen Lid (Top Half) */}
@@ -241,6 +255,8 @@ export const MacbookScroll = ({
                       className="w-full h-full object-cover object-top rounded-b-md"
                     />
                   )}
+
+
 
                   {/* Dynamic Screen Gloss overlay */}
                   <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/3 to-white/10 pointer-events-none" />
@@ -349,6 +365,8 @@ export const MacbookScroll = ({
           </div>
 
         </div>
+
+
 
       </div>
     </div>
